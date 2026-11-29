@@ -1,6 +1,7 @@
 """Where Bountiful keeps things on this machine.
 
-Every agent lives in the home folder, at ~/ID, with its conversation
+Every agent lives in the home folder, in a folder named by its id
+with each word capitalized, such as ~/Alice, with its conversation
 database, logs, and backups in its data folder. Everything else the
 engine keeps lives under ~/.bountiful and is shared by every agent on
 the machine: the models, the llama.cpp build, the hardware profile the
@@ -11,7 +12,7 @@ imports it from here.
 
 from pathlib import Path
 
-# Where every agent's folder is: AGENTS_HOME / ID
+# Where every agent's folder is
 AGENTS_HOME = Path.home()
 
 BOUNTIFUL_HOME = Path.home() / ".bountiful"

@@ -311,8 +311,10 @@ class Session:
             self._warm()
 
     def _back_up(self) -> None:
-        """Back up the database, logging a failure rather than stopping."""
+        """Back up the database once it holds a conversation, logging a failure rather than stopping."""
         try:
+            if not self._runtime.store.get_messages(DEFAULT_USER, 1):
+                return
             back_up(self._runtime.store, self.data_dir, self.agent_id)
         except (OSError, sqlite3.Error) as e:
             logger.error("Could not back up the database: %s", e)

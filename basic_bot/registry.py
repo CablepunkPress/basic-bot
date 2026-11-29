@@ -1,8 +1,9 @@
 """The agents on this machine.
 
-An agent lives in the home folder, in a folder named by its id, and
-nowhere else: the id, the folder's name, and the database's name are
-one word. The registry records only ids, in agents.json, since the
+An agent lives in the home folder, in a folder named by its id with
+each word capitalized, and nowhere else: agent alice is in ~/Alice,
+red-queen in ~/Red-Queen, and the database keeps the id itself
+(alice.db). The registry records only ids, in agents.json, since the
 folder always follows from the id. Registering an id makes it
 something 'bountiful ID' can start; forgetting it touches nothing
 but this list.
@@ -10,6 +11,7 @@ but this list.
 
 import json
 import os
+import re
 import tempfile
 from pathlib import Path
 
@@ -21,9 +23,14 @@ class RegistryError(ValueError):
     """An agent can't be registered or found. The message is user-facing."""
 
 
+def folder_name(agent_id: str) -> str:
+    """The id with each word capitalized, such as Alice or Red-Queen."""
+    return re.sub(r"(^|[-_])([a-z])", lambda m: m.group(1) + m.group(2).upper(), agent_id)
+
+
 def folder(agent_id: str) -> Path:
-    """The folder of the agent with this id: always ~/ID."""
-    return AGENTS_HOME / agent_id
+    """The folder of the agent with this id, such as ~/Alice."""
+    return AGENTS_HOME / folder_name(agent_id)
 
 
 def _read() -> list[str]:
@@ -58,7 +65,7 @@ def registered(agent_id: str) -> bool:
 
 
 def register(agent_id: str) -> None:
-    """Register the agent in ~/ID, once it's checked to be that agent.
+    """Register the agent in its folder, once it's checked to be that agent.
 
     The folder must exist, hold agent.json, and that file's id must be
     this id. The database isn't checked: the session finds it, or
@@ -69,7 +76,7 @@ def register(agent_id: str) -> None:
         raise RegistryError(f"'{agent_id}' is already registered.")
 
     place = folder(agent_id)
-    shown = f"~/{agent_id}"
+    shown = f"~/{folder_name(agent_id)}"
     if not place.is_dir():
         raise RegistryError(f"{shown} doesn't exist.")
     if not (place / AGENT_FILE).is_file():

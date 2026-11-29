@@ -1,7 +1,7 @@
 """Backups of an agent's database.
 
 A backup is made each time a session starts, once the chat server is
-ready. It goes in the backups folder of the agent's data folder,
+ready and the conversation has begun. It goes in the backups folder of the agent's data folder,
 named with the UTC time it was made, such as
 alice-backup-2026-11-20T223000Z.db, so the names sort by age. Only the
 newest config.BACKUPS_KEPT are kept, and always at least one.
